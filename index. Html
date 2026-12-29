@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LuckyColor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header{padding:22px;background:#17243a;color:#54df9a;font-size:26px;font-weight:bold}
+.container{max-width:450px;margin:auto;padding:18px}
+.card{background:#1d2b42;padding:20px;border-radius:15px;margin:15px 0}
+.wallet{font-size:28px;color:#54df9a;font-weight:bold}
+.timer{font-size:48px;font-weight:bold;margin:15px}
+.colors{display:flex;gap:10px}
+.color{flex:1;padding:16px 5px;border:0;border-radius:10px;color:white;font-weight:bold;font-size:16px}
+.red{background:#e63946}
+.green{background:#16a36a}
+.violet{background:#8246c8}
+.selected{outline:3px solid white}
+input{width:100%;padding:14px;margin:15px 0;border:0;border-radius:8px;font-size:16px}
+.play{width:100%;padding:15px;border:0;border-radius:9px;background:#54df9a;font-size:17px;font-weight:bold}
+.small{color:#b6c1d1;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>🍀 LuckyColor</header>
+<div class="container">
+
+<div class="card">
+<p>DEMO WALLET</p>
+<div class="wallet" id="wallet">1000 Points</div>
+<p class="small">Virtual points only</p>
+</div>
+
+<div class="card">
+<h3>60 Second Round</h3>
+<div class="timer" id="timer">60</div>
+<p id="round">Round 1</p>
+</div>
+
+<div class="card">
+<h3>Select Your Color</h3>
+<div class="colors">
+<button class="color red" onclick="choose('Red')">RED</button>
+<button class="color green" onclick="choose('Green')">GREEN</button>
+<button class="color violet" onclick="choose('Violet')">VIOLET</button>
+</div>
+
+<input id="points" type="number" min="1" placeholder="Enter demo points">
+<button class="play" id="play" onclick="playGame()">PLAY DEMO</button>
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h3>Last Result</h3>
+<div id="result">Waiting for result...</div>
+</div>
+</div>
+
+<script>
+let balance=1000;
+let selected="";
+let seconds=60;
+let round=1;
+let bet=null;
+let locked=false;
+
+function updateWallet(){
+document.getElementById("wallet").textContent=balance+" Points";
+}
+
+function choose(color){
+if(locked||bet)return;
+selected=color;
+document.querySelectorAll(".color").forEach(b=>b.classList.remove("selected"));
+document.querySelector("."+color.toLowerCase()).classList.add("selected");
+document.getElementById("message").textContent=color+" selected";
+}
+
+function playGame(){
+if(locked||bet)return;
+let amount=Number(document.getElementById("points").value);
+if(!selected){alert("Select a color first");return;}
+if(!Number.isInteger(amount)||amount<1||amount>balance){
+alert("Enter valid demo points");return;
+}
+balance-=amount;
+bet={color:selected,amount};
+updateWallet();
+document.getElementById("message").textContent="Demo selection saved";
+document.getElementById("play").disabled=true;
+}
+
+function finishRound(){
+locked=true;
+let colors=["Red","Green","Violet"];
+let winningColor=colors[Math.floor(Math.random()*3)];
+document.getElementById("result").textContent=winningColor;
+
+if(bet){
+if(bet.color===winningColor){
+balance+=bet.amount*2;
+document.getElementById("message").textContent="You won demo points!";
+}else{
+document.getElementById("message").textContent="Better luck next round!";
+}
+}
+updateWallet();
+
+setTimeout(()=>{
+round++;
+seconds=60;
+bet=null;
+selected="";
+locked=false;
+document.getElementById("round").textContent="Round "+round;
+document.getElementById("timer").textContent="60";
+document.getElementById("points").value="";
+document.getElementById("play").disabled=false;
+document.querySelectorAll(".color").forEach(b=>b.classList.remove("selected"));
+},3000);
+}
+
+setInterval(()=>{
+if(locked)return;
+seconds--;
+document.getElementById("timer").textContent=seconds;
+if(seconds<=0)finishRound();
+},1000);
+
+updateWallet();
+</script>
+</body>
+</html>
